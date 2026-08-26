@@ -1,7 +1,7 @@
 # 🍔 Food_House  
 **Food Ordering and Management System**
 
-> **Note:** This is the frontend for Food House. The backend repository can be found [Here](INSERT_BACKEND_REPO_LINK_HERE).
+> **Note:** This is the backend for Food House. The frontend repository can be found [Here](https://github.com/Siyam-Talukder/Food-House-Frontend).
 
 ## 📘 Project Information
 - **Course:** ADVANCED PROGRAMMING IN WEB TECHNOLOGY
