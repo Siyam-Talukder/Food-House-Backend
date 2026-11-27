@@ -28,6 +28,10 @@ import { RiderModule } from './rider/rider.module';
             database: process.env.DB_NAME,
             autoLoadEntities: true,
             synchronize: true,
+            ssl:
+                process.env.DB_HOST !== 'localhost'
+                  ? { rejectUnauthorized: false }
+                  : false,
             // dropSchema: true,
         }),
         MailerModule.forRoot({
