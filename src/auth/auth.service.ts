@@ -15,6 +15,7 @@ import { UserRoles } from 'src/common/enums/user-roles.enum';
 import { Repository } from 'typeorm';
 import { SignUpDto } from './dto/signup.dto';
 import { ForgotPassEntity } from 'src/common/entities/forgotpass.entity';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -161,27 +162,37 @@ export class AuthService {
             throw new BadRequestException('User is already verified');
         }
 
-        const verificationTokenHere: string = String(Date.now());
-
+        const verificationTokenHere = randomBytes(32).toString('hex');
         user.verificationToken = verificationTokenHere;
         const newUser = await this.userRepository.save(user);
-        const baseUrl = process.env.BACKEND_URL || 'http://localhost:3000';
-        const verificationLink = `${baseUrl}/auth/verify/${userId}/${newUser.verificationToken}`;
+
+        const verificationLink = `${process.env.BACKEND_URL}/auth/verify/${userId}/${newUser.verificationToken}`;
 
         try {
-            await this.mailerService.sendMail({
-                to: user.email,
-                subject: 'Verify Your Email - Food House',
-                html: `
-                <h2>Welcome, ${user.name}!</h2>
-                <p>Click the link below to verify your email:</p>
-                <a href="${verificationLink}">Verify Email</a>
-            `,
+            const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+                method: 'POST',
+                headers: {
+                    'api-key': process.env.BREVO_API_KEY as string,
+                    'Content-Type': 'application/json',
+                    accept: 'application/json',
+                },
+                body: JSON.stringify({
+                    sender: { name: 'Food House', email: process.env.MAIL_FROM },
+                    to: [{ email: user.email, name: user.name }],
+                    subject: 'Verify Your Email - Food House',
+                    htmlContent: `
+                        <h2>Welcome, ${user.name}!</h2>
+                        <p>Click the link below to verify your email:</p>
+                        <a href="${verificationLink}">Verify Email</a>
+                    `,
+                }),
             });
 
-            const { password, verificationToken, ...userWithoutPassword } =
-                newUser;
+            if (!res.ok) {
+                throw new Error(`Brevo error ${res.status}: ${await res.text()}`);
+            }
 
+            const { password, verificationToken, ...userWithoutPassword } = newUser;
             return userWithoutPassword;
         } catch (err) {
             console.error('MAIL ERROR:', err);
