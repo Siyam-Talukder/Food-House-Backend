@@ -42,9 +42,10 @@ export class AuthController {
 
         res.cookie('token', token, {
             httpOnly: true,
-            secure: false,
-            sameSite: 'lax',
+            secure: true,
+            sameSite: 'none',
             maxAge: 1000 * 60 * 60 * 1,
+            path: '/',
         });
 
         return {
@@ -74,10 +75,11 @@ export class AuthController {
     @Post('logout')
     logout(@Res({ passthrough: true }) res: Response): object {
         res.clearCookie('token', {
-            httpOnly: true,
-            secure: false,
-            sameSite: 'lax',
-        });
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
+        path: '/',
+    });
 
         return { success: true, message: 'Logged out' };
     }
@@ -100,6 +102,21 @@ export class AuthController {
             return user;
         } catch {
             throw new UnauthorizedException();
+        }
+    }
+
+    @Get('verify/:id/:token')
+    async verifyUserFromEmail(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('token') token: string,
+        @Res() res: Response,
+    ) {
+        try {
+            await this.authService.verifyUser(id, token);
+            return res.redirect(`${process.env.FRONTEND_URL}/login?verified=true`);
+        } catch (err) {
+            console.error('VERIFY ERROR:', err);
+            return res.redirect(`${process.env.FRONTEND_URL}/login?verified=false`);
         }
     }
 
