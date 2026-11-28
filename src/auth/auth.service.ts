@@ -140,7 +140,8 @@ export class AuthService {
                     user: userWithoutPassword,
                 },
             };
-        } catch {
+        } catch(err) {
+            console.error('VERIFICATION EMAIL ERROR:', err);
             await this.userRepository.delete(customer.user.userId);
             throw new BadRequestException('Failed to create user, try again.');
         }
