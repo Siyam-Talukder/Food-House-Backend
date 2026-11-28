@@ -165,7 +165,8 @@ export class AuthService {
 
         user.verificationToken = verificationTokenHere;
         const newUser = await this.userRepository.save(user);
-        const verificationLink = `http://localhost:3000/auth/verify/${userId}/${newUser.verificationToken}`;
+        const baseUrl = process.env.BACKEND_URL || 'http://localhost:3000';
+        const verificationLink = `${baseUrl}/auth/verify/${userId}/${newUser.verificationToken}`;
 
         try {
             await this.mailerService.sendMail({
@@ -182,12 +183,11 @@ export class AuthService {
                 newUser;
 
             return userWithoutPassword;
-        } catch {
+        } catch (err) {
+            console.error('MAIL ERROR:', err);
             user.verificationToken = null;
             await this.userRepository.save(user);
-            throw new BadRequestException(
-                'Failed to send verification, try again',
-            );
+            throw new BadRequestException('Failed to send verification, try again');
         }
     }
 
