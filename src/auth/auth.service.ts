@@ -166,7 +166,7 @@ export class AuthService {
         user.verificationToken = verificationTokenHere;
         const newUser = await this.userRepository.save(user);
 
-        const verificationLink = `${process.env.BACKEND_URL}/auth/verify/${userId}/${newUser.verificationToken}`;
+        const verificationLink = `${process.env.FRONTEND_URL}/auth/verify/${userId}/${newUser.verificationToken}`;
 
         try {
             const res = await fetch('https://api.brevo.com/v3/smtp/email', {
